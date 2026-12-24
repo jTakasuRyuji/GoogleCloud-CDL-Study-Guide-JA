@@ -1,4 +1,9 @@
 # Google Cloud Digital Leader (CDL) 学習ガイド
+
+> [!TIP]
+> **CBT 模擬試験シミュレーター（GitHub Pages）**: ブラウザからそのまま本試験モード・タイムアタックモード（5分/10分/15分）・学習モードを体験できます。  
+> 👉 **[Google Cloud CDL 模擬試験 (CBT) を今すぐ受験する](https://jtakasuryuji.github.io/GC-CDL-Study-Guide-JA/)**
+
 このスタディガイドは、**Google Cloud Digital Leader** 認定試験に合格するための日本語学習ガイドです。最新の公式試験ガイド（6 分野構成・2026 年準拠）に沿って、DX・データ活用・生成 AI・モダナイゼーション・セキュリティ・SRE/運用を体系的に整理しています。同リポジトリ内の [practice-exam.html](practice-exam.html) をブラウザで開くと、実試験 CBT 風の想定模擬試験を受験できます。
 
 ## 目次
