@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud Digital Leader 想定模擬試験 | 実試験 CBT シミュレーター</title>
+<style>
+  :root {
+    --hdr-bg: #202124;
+    --hdr-dark: #131416;
+    --accent: #1a73e8;
+    --accent-hover: #1557b0;
+    --badge-bg: #4285f4;
+    --badge-text: #ffffff;
+    --accent-soft: #eef6ff;
+    --bg: #f4f6f8;
+    --surface: #ffffff;
+    --border: #d5dbdb;
+    --text: #16191f;
+    --muted: #545b64;
+    --success: #037f0c;
+    --success-bg: #f2fcf3;
+    --danger: #d91515;
+    --danger-bg: #fff5f5;
+    --flag: #d45b07;
+    --flag-bg: #fff8ee;
+    --radius: 8px;
+    accent-color: var(--accent);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header.cbt-header {
+    background: var(--hdr-bg);
+    color: #fff;
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-bottom: 3px solid #4285f4;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand-group { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+  .exam-badge {
+    background: var(--badge-bg);
+    color: var(--badge-text);
+    font-weight: 800;
+    font-size: 0.8rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+  }
+  .exam-title { font-weight: 700; font-size: 1rem; margin: 0; }
+  .status-bar { display: flex; align-items: center; gap: 1rem; font-size: 0.9rem; flex-wrap: wrap; }
+  .timer-box {
+    background: var(--hdr-dark);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 0.3rem 0.7rem;
+    border-radius: 4px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+  .timer-box.warning { background: #7a1212; border-color: #ff6b6b; }
+  .start-screen, .result-screen { max-width: 860px; width: 100%; margin: 2rem auto; padding: 0 1rem; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin: 1.25rem 0; }
+  .meta-item { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem; }
+  .meta-label { font-size: 0.78rem; color: var(--muted); display: block; }
+  .meta-value { font-size: 1.15rem; font-weight: 700; }
+  .mode-selector { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.75rem; margin: 1rem 0 1.25rem; }
+  .mode-option { border: 2px solid var(--border); border-radius: var(--radius); padding: 0.9rem; cursor: pointer; display: flex; gap: 0.65rem; align-items: flex-start; background: #fff; }
+  .mode-option:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .mode-option input { margin-top: 0.25rem; width: 1.1rem; height: 1.1rem; }
+  .check-row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.25rem; font-size: 0.92rem; cursor: pointer; }
+  .exam-layout { flex: 1; display: grid; grid-template-columns: 1fr 290px; gap: 1.25rem; max-width: 1280px; width: 100%; margin: 1.25rem auto; padding: 0 1rem 5.5rem; }
+  @media (max-width: 900px) { .exam-layout { grid-template-columns: 1fr; } }
+  .question-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
+  .q-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding-bottom: 0.85rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); }
+  .q-number { font-size: 1.1rem; font-weight: 800; color: var(--hdr-bg); }
+  .pill { font-size: 0.78rem; font-weight: 600; padding: 0.2rem 0.55rem; border-radius: 999px; background: #eef2f6; color: #2c3e50; }
+  .pill.multi { background: #e8f4fd; color: var(--accent); border: 1px solid #b6daf7; }
+  .q-text { font-size: 1.03rem; margin: 0 0 1.25rem; white-space: pre-wrap; }
+  .options-list { display: flex; flex-direction: column; gap: 0.65rem; }
+  .option-row { display: flex; align-items: stretch; gap: 0.4rem; }
+  .option-label { flex: 1; display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.85rem 1rem; border: 2px solid var(--border); border-radius: 6px; cursor: pointer; background: #fff; }
+  .option-label:hover { border-color: #879596; background: #fafbfc; }
+  .option-label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .option-label.struck { opacity: 0.55; text-decoration: line-through; background: #f8f9fa; }
+  .option-label.correct { border-color: var(--success); background: var(--success-bg); }
+  .option-label.incorrect { border-color: var(--danger); background: var(--danger-bg); }
+  .option-label input { margin-top: 0.25rem; width: 1.1rem; height: 1.1rem; flex-shrink: 0; }
+  .option-key { font-weight: 700; color: var(--muted); min-width: 1.2rem; }
+  .strike-btn { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 0 0.55rem; cursor: pointer; color: var(--muted); font-size: 0.8rem; }
+  .study-feedback { margin-top: 1.1rem; padding: 1rem; border-radius: 6px; border-left: 4px solid var(--accent); background: #f8fafc; }
+  .study-feedback.ok { border-left-color: var(--success); background: var(--success-bg); }
+  .study-feedback.ng { border-left-color: var(--danger); background: var(--danger-bg); }
+  aside.nav-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem; height: fit-content; position: sticky; top: 4.5rem; }
+  .nav-title { font-size: 0.95rem; font-weight: 700; margin: 0 0 0.75rem; display: flex; justify-content: space-between; align-items: center; }
+  .filter-tabs { display: flex; gap: 0.35rem; margin-bottom: 0.75rem; }
+  .filter-btn { flex: 1; font-size: 0.76rem; padding: 0.3rem 0.2rem; border: 1px solid var(--border); background: #fff; border-radius: 4px; cursor: pointer; font-weight: 600; }
+  .filter-btn.active { background: var(--hdr-bg); color: #fff; border-color: var(--hdr-bg); }
+  .nav-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin-bottom: 0.9rem; }
+  .nav-cell { position: relative; padding: 0.45rem 0; border: 1px solid var(--border); border-radius: 5px; background: #fff; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+  .nav-cell.answered { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .nav-cell.current { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .nav-cell.flagged::after { content: "⚑"; position: absolute; top: -4px; right: 2px; font-size: 0.68rem; color: var(--flag); }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.6rem; font-size: 0.76rem; color: var(--muted); margin-bottom: 1rem; }
+  footer.cbt-footer { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); padding: 0.75rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; z-index: 20; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.55rem 1.1rem; border-radius: 6px; font-weight: 700; font-size: 0.9rem; cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--text); }
+  .btn:hover:not(:disabled) { background: #f0f2f4; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+  .btn-flag.active { background: var(--flag-bg); border-color: var(--flag); color: var(--flag); }
+  .btn-full { width: 100%; }
+  dialog { border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; max-width: 460px; width: calc(100% - 2rem); box-shadow: 0 12px 32px rgba(0,0,0,0.22); }
+  dialog:modal { overscroll-behavior: contain; }
+  dialog::backdrop { background: rgba(22, 30, 41, 0.55); overflow: hidden; overscroll-behavior: contain; }
+  dialog h1 { margin: 0 0 0.75rem; font-size: 1.15rem; }
+  .dialog-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.25rem; }
+  .score-hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem; border-radius: var(--radius); margin-bottom: 1.25rem; }
+  .score-hero.pass { background: var(--success-bg); border: 2px solid var(--success); }
+  .score-hero.fail { background: var(--danger-bg); border: 2px solid var(--danger); }
+  .score-num { font-size: 2.3rem; font-weight: 800; line-height: 1.1; }
+  .domain-bar-row { margin-bottom: 0.75rem; }
+  .domain-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 600; margin-bottom: 0.25rem; }
+  .bar-track { height: 10px; background: #e9ecef; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+  .review-item { border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem; margin-top: 0.9rem; background: #fff; }
+  .review-item.ok { border-left: 4px solid var(--success); }
+  .review-item.ng { border-left: 4px solid var(--danger); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header class="cbt-header">
+  <div class="brand-group">
+    <span class="exam-badge" id="hdr-code"></span>
+    <h1 class="exam-title" id="hdr-title"></h1>
+  </div>
+  <div class="status-bar hidden" id="exam-status-bar">
+    <span id="hdr-progress"></span>
+    <span id="hdr-mode" class="pill">本番試験モード</span>
+    <span class="timer-box" id="hdr-timer">00:00</span>
+  </div>
+</header>
+
+<main class="start-screen" id="start-screen">
+  <section class="card">
+    <h2 style="margin-top:0" id="start-heading"></h2>
+    <p style="color:var(--muted); margin-top:0.25rem;">
+      実試験 CBT と同様の操作感（カウントダウンタイマー、問題ナビゲーター、見直しフラグ、消去法打ち消し線、分野別スコア分析）で練習できる想定模擬試験です。
+    </p>
+    <div class="meta-grid">
+      <div class="meta-item"><span class="meta-label">問題数</span><span class="meta-value" id="meta-count"></span></div>
+      <div class="meta-item"><span class="meta-label">制限時間</span><span class="meta-value" id="meta-time"></span></div>
+      <div class="meta-item"><span class="meta-label">合格ライン（目安）</span><span class="meta-value" id="meta-pass"></span></div>
+      <div class="meta-item"><span class="meta-label">出題形式</span><span class="meta-value">択一 / 複数選択</span></div>
+    </div>
+    <div class="mode-selector" role="radiogroup" aria-label="受験モード選択">
+      <label class="mode-option">
+        <input type="radio" name="examMode" value="exam" checked>
+        <div><strong>本番試験モード（CBT）</strong><div style="font-size:0.84rem; color:var(--muted);">終了後にまとめて採点・分野別分析・解説を表示します。</div></div>
+      </label>
+      <label class="mode-option">
+        <input type="radio" name="examMode" value="study">
+        <div><strong>学習モード（即時解説）</strong><div style="font-size:0.84rem; color:var(--muted);">1 問ごとに「解答を確認」でその場で正誤と解説を確認できます。</div></div>
+      </label>
+    </div>
+    <label class="check-row"><input type="checkbox" id="opt-shuffle" checked><span>問題の出題順をシャッフルする</span></label>
+    <button type="button" class="btn btn-primary" id="btn-start" style="font-size:1rem; padding:0.7rem 1.8rem;">試験を開始する</button>
+  </section>
+</main>
+
+<div class="exam-layout hidden" id="exam-workspace">
+  <main class="question-panel">
+    <div class="q-header">
+      <span class="q-number" id="q-number">問 1</span>
+      <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+        <span class="pill" id="q-domain"></span>
+        <span class="pill multi hidden" id="q-multi-badge">2 つ選択</span>
+      </div>
+    </div>
+    <p class="q-text" id="q-text"></p>
+    <div class="options-list" id="options-list"></div>
+    <div style="margin-top:1rem;" id="study-controls" class="hidden">
+      <button type="button" class="btn btn-primary" id="btn-check-study">この問題の解答を確認</button>
+    </div>
+    <div class="study-feedback hidden" id="study-feedback"></div>
+  </main>
+  <aside class="nav-panel" aria-label="問題ナビゲーター">
+    <div class="nav-title"><span>問題ナビゲーター</span><span style="font-size:0.8rem; color:var(--muted);" id="nav-answered-count"></span></div>
+    <div class="filter-tabs" role="group" aria-label="問題フィルタ">
+      <button type="button" class="filter-btn active" data-filter="all">すべて</button>
+      <button type="button" class="filter-btn" data-filter="unanswered">未回答</button>
+      <button type="button" class="filter-btn" data-filter="flagged">フラグ</button>
+    </div>
+    <div class="nav-grid" id="nav-grid"></div>
+    <div class="legend"><span>■ 白: 未回答</span><span style="color:var(--accent);">■ 青: 回答済</span><span style="color:var(--flag);">⚑: 見直し</span></div>
+    <button type="button" class="btn btn-primary btn-full" id="btn-open-finish">試験を終了して採点</button>
+  </aside>
+</div>
+
+<footer class="cbt-footer hidden" id="exam-footer">
+  <button type="button" class="btn" id="btn-prev">← 前の問題</button>
+  <button type="button" class="btn btn-flag" id="btn-flag">⚑ 見直しフラグ</button>
+  <button type="button" class="btn btn-primary" id="btn-next">次の問題 →</button>
+</footer>
+
+<main class="result-screen hidden" id="result-screen">
+  <section class="card">
+    <div class="score-hero" id="score-hero">
+      <div>
+        <div style="font-size:0.9rem; font-weight:700;" id="result-status-label"></div>
+        <div class="score-num" id="result-score"></div>
+        <div style="font-size:0.88rem; color:var(--muted);" id="result-detail"></div>
+      </div>
+      <button type="button" class="btn btn-primary" id="btn-retry">もう一度受験する</button>
+    </div>
+    <h3 style="margin-top:0">分野別スコア分析</h3>
+    <div id="domain-breakdown"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-top:1.5rem;">
+      <h3 style="margin:0">解答・解説レビュー</h3>
+      <div style="display:flex; gap:0.4rem;">
+        <button type="button" class="filter-btn active" id="rev-all" style="padding:0.35rem 0.7rem;">すべて</button>
+        <button type="button" class="filter-btn" id="rev-wrong" style="padding:0.35rem 0.7rem;">不正解のみ</button>
+      </div>
+    </div>
+    <div id="review-list"></div>
+  </section>
+</main>
+
+<dialog id="finish-dialog" aria-labelledby="finish-dialog-title">
+  <h1 id="finish-dialog-title">試験を終了して採点しますか？</h1>
+  <p id="finish-dialog-summary" style="margin:0; color:var(--muted);"></p>
+  <form method="dialog" class="dialog-actions">
+    <button value="cancel" class="btn" autofocus>試験に戻る</button>
+    <button value="submit" class="btn btn-primary">採点する</button>
+  </form>
+</dialog>
+
+<script>
+const EXAMS = {"CDL": {"repo": "GC-CDL-Study-Guide-JA", "code": "CDL", "title": "Google Cloud Digital Leader (CDL)", "shortTitle": "Cloud Digital Leader 想定模擬試験", "durationMinutes": 25, "passingScore": 700, "domains": ["分野 1: デジタルトランスフォーメーション (~18%)", "分野 2: データトランスフォーメーション (~18%)", "分野 3: Google Cloud AI によるイノベーション (~18%)", "分野 4: インフラ・アプリのモダナイゼーション (~18%)", "分野 5: 信頼とセキュリティ (~18%)", "分野 6: クラウドオペレーションによるスケーリング (~10%)"], "readme": "# Google Cloud Digital Leader (CDL) 学習ガイド\nこのスタディガイドは、**Google Cloud Digital Leader** 認定試験に合格するための日本語学習ガイドです。最新の公式試験ガイド（6 分野構成・2026 年準拠）に沿って、DX・データ活用・生成 AI・モダナイゼーション・セキュリティ・SRE/運用を体系的に整理しています。同リポジトリ内の [practice-exam.html](practice-exam.html) をブラウザで開くと、実試験 CBT 風の想定模擬試験を受験できます。\n\n## 目次\n1. <a href=\"#introduction\">はじめに (Introduction)</a>\n2. <a href=\"#section-1-digital-transformation\">分野 1: デジタルトランスフォーメーション (~18%)</a>\n3. <a href=\"#section-2-data-transformation\">分野 2: データトランスフォーメーション (~18%)</a>\n4. <a href=\"#section-3-innovating-with-ai\">分野 3: Google Cloud AI によるイノベーション (~18%)</a>\n5. <a href=\"#section-4-modernize-infrastructure-and-applications\">分野 4: インフラ・アプリのモダナイゼーション (~18%)</a>\n6. <a href=\"#section-5-trust-and-security\">分野 5: 信頼とセキュリティ (~18%)</a>\n7. <a href=\"#section-6-scaling-with-cloud-operations\">分野 6: クラウドオペレーションによるスケーリング (~10%)</a>\n8. <a href=\"#service-name-changes-tracking\">サービス名称変更トラッキング</a>\n\n## Introduction\n- **公式試験ガイド**: <a href=\"https://cloud.google.com/learn/certification/guides/cloud-digital-leader\">Cloud Digital Leader Exam Guide (Google Cloud)</a>\n- **試験形式**: 90 分 / 50〜60 問 / 受験料 $99 / 技術的前提条件なし / 有効期限 3 年\n\n## Section 1: Digital Transformation\n- **クラウドの価値**: CapEx（設備投資）から OpEx（運用費）への転換、スケーラビリティ、アジリティ、グローバル展開、オープンソース＆マルチクラウド戦略。\n- **クラウドモデル**: IaaS（Compute Engine）、PaaS（App Engine / Cloud Run）、SaaS（Google Workspace）。ハイブリッド＆マルチクラウド（**GKE Enterprise / Anthos**）。\n\n## Section 2: Data Transformation\n- **ストレージ**: **Cloud Storage**（オブジェクトストレージ：Standard / Nearline 30日 / Coldline 90日 / Archive 365日）。\n- **データベース**: **Cloud SQL**（MySQL/PostgreSQL/SQL Server）、**Cloud Spanner**（グローバル分散・水平スケール・強整合性 RDB）、**Firestore**（NoSQL ドキュメント）、**Bigtable**（ペタバイト級超低レイテンシーワイドカラム NoSQL、IoT/金融）、**Memorystore**（Redis/Memcached）。\n- **データ分析・BI**: **BigQuery**（サーバーレスエンタープライズ DWH・SQL 分析・BigQuery ML）、**Dataflow**（ストリーミング/バッチ ETL）、**Pub/Sub**（非同期メッセージング）、**Looker**（BI・可視化）。\n\n## Section 3: Innovating with AI\n- **Vertex AI**: 機械学習および生成 AI（**Gemini** モデル群、Model Garden、Vertex AI Studio、Agent Builder）の統合プラットフォーム。\n- **事前学習済み AI API**: **Cloud Vision API**（画像認識）、**Cloud Natural Language API**（自然言語処理）、**Cloud Translation API**（翻訳）、**Speech-to-Text / Text-to-Speech**、**Document AI**（文書構造化抽出）。\n- **BigQuery ML**: SQL だけで BigQuery 内のデータから直接 ML モデルを学習・推論。\n- **責任ある AI**: バイアス軽減、説明可能性、透明性、プライバシー保護。\n\n## Section 4: Modernize Infrastructure and Applications\n- **コンピューティング**: **Compute Engine**（VM、Spot VM、ライブマイグレーション）、**Google Kubernetes Engine (GKE)**（Autopilot / Standard）、**Cloud Run**（サーバーレスコンテナ実行・ゼロスケール対応）、**Cloud Run functions（旧 Cloud Functions）**。\n- **ハイブリッド＆API**: **Google Cloud VMware Engine**、**Apigee**（エンタープライズ API 管理プラットフォーム）。\n\n## Section 5: Trust and Security\n- **責任共有モデル（Shared Responsibility & Shared Fate）**: Google のセキュアバイデザイン基盤（Titan セキュリティチップ、デフォルト暗号化、専用グローバル光ファイバー）。\n- **セキュリティサービス**: **Cloud IAM**（最小権限）、**Security Command Center (SCC)**（リスク・脆弱性・設定ミス検出）、**Google Security Operations（旧 Chronicle）**（統合 SIEM/SOAR）、**Cloud Armor**（DDoS・WAF 防御）、**Identity-Aware Proxy (IAP)**（ゼロトラストアクセス）、**Sensitive Data Protection（旧 Cloud DLP）**（PII 検出・マスキング）、**Confidential Computing**（使用中データの暗号化）、**Model Armor / AI Protection**（生成 AI 向け防御）。\n\n## Section 6: Scaling with Cloud Operations\n- **リソース階層**: **組織（Organization） → フォルダ（Folders） → プロジェクト（Projects） → リソース（Resources）**（IAM ポリシーは下位へ継承）。\n- **コスト管理**: Cloud Billing レポート、予算アラート、クォータ、**確約利用割引（CUD）**、Spot VM。\n- **運用・SRE**: **Google Cloud Observability（旧 Cloud Operations Suite / Stackdriver）**（Cloud Monitoring / Cloud Logging / Cloud Trace / Cloud Profiler / Error Reporting）。**SLI（指標）・SLO（目標）・SLA（契約）**、エラーバジェット。\n\n## Service Name Changes Tracking\n| 旧名称 | 現名称（Google Cloud 準拠） | 備考 |\n| --- | --- | --- |\n| Stackdriver / Cloud Operations Suite | **Google Cloud Observability** | Monitoring / Logging / Trace 等 |\n| Cloud DLP | **Sensitive Data Protection** | 機密データ（PII）検出・匿名化 |\n| Chronicle Security Operations | **Google Security Operations** | 統合セキュリティ運用（SIEM/SOAR） |\n| Cloud Functions (2nd gen) | **Cloud Run functions** | サーバーレス関数実行 |\n| Google Container Registry (GCR) | **Artifact Registry** | コンテナ・言語パッケージの統合レジストリ |\n| Anthos | **GKE Enterprise** | ハイブリッド・マルチクラウドコンテナ基盤 |\n", "questions": [{"id": 1, "domain": 0, "multi": false, "text": "オンプレミスからクラウドへ移行することで、多額の初期ハードウェア購入費（CapEx）を削減し、利用量に応じた変動費（OpEx）へ転換できる利点を何と呼びますか？", "options": ["総所有コスト（TCO）の固定化", "CapEx から OpEx へのシフト（従量課金モデル）", "ベンダーロックイン", "シャドー IT"], "answer": [1], "explanation": "クラウドでは初期設備投資（CapEx）を抑え、使った分だけ支払う運用支出（OpEx）モデルへ移行できます。"}, {"id": 2, "domain": 0, "multi": false, "text": "インフラ・OS・ランタイムの管理をすべて Google Cloud に任せ、開発者はビジネスロジックのコードやコンテナのデプロイに集中できるサービスモデルはどれですか？", "options": ["IaaS（Infrastructure as a Service）", "PaaS（Platform as a Service）", "オンプレミス仮想化", "コロケーション"], "answer": [1], "explanation": "PaaS（Cloud Run や App Engine 等）は基盤管理をクラウド側が担い、開発者がアプリ開発に集中できるモデルです。"}, {"id": 3, "domain": 1, "multi": false, "text": "数テラバイトからペタバイト規模の構造化データに対して、サーバー管理不要で標準 SQL による超高速なデータウェアハウス分析を行える Google Cloud サービスはどれですか？", "options": ["Cloud SQL", "BigQuery", "Cloud Storage", "Memorystore"], "answer": [1], "explanation": "BigQuery はサーバーレスで自動スケーリングするエンタープライズデータウェアハウスです。"}, {"id": 4, "domain": 1, "multi": false, "text": "1 年に 1 回未満しかアクセスされない長期アーカイブデータを最も低コストで保存するための Cloud Storage ストレージクラスはどれですか？", "options": ["Standard", "Nearline", "Coldline", "Archive"], "answer": [3], "explanation": "Cloud Storage の Archive クラスは最低保存期間 365 日で、長期バックアップや規制アーカイブ向けに最も低コストです。"}, {"id": 5, "domain": 2, "multi": false, "text": "カスタム機械学習モデルの開発から、Gemini などの生成 AI 基盤モデルのカスタマイズ・デプロイ・AI エージェント構築までを一元的に行える Google Cloud の統合 AI プラットフォームはどれですか？", "options": ["Vertex AI", "Looker", "Cloud Build", "Dataproc"], "answer": [0], "explanation": "Vertex AI は Google Cloud の統合 ML・生成 AI プラットフォームです。"}, {"id": 6, "domain": 2, "multi": false, "text": "データアナリストが Python コードを書かずに、普段使い慣れた標準 SQL クエリだけで BigQuery 上のデータから直接機械学習モデル（需要予測や分類等）を作成・実行できる機能はどれですか？", "options": ["BigQuery ML", "Cloud Vision API", "Dataflow", "Cloud Spanner"], "answer": [0], "explanation": "BigQuery ML を使うと、BigQuery からデータを移動することなく SQL だけで機械学習モデルを構築・推論できます。"}, {"id": 7, "domain": 3, "multi": false, "text": "コンテナ化されたステートレスな Web アプリや API を、サーバーやクラスタ管理なしで実行し、リクエストがない時はインスタンス数を 0 まで自動縮小してコストを抑えられるサービスはどれですか？", "options": ["Compute Engine", "Cloud Run", "Cloud SQL", "Persistent Disk"], "answer": [1], "explanation": "Cloud Run はフルマネージドのサーバーレスコンテナ実行プラットフォームで、トラフィックに応じて 0 から瞬時にオートスケールします。"}, {"id": 8, "domain": 3, "multi": false, "text": "社内および外部パートナー向けに公開する API のセキュリティ保護、レート制限、分析、収益化を一元管理できる Google Cloud の API 管理プラットフォームはどれですか？", "options": ["Apigee", "Cloud Load Balancing", "Cloud CDN", "Pub/Sub"], "answer": [0], "explanation": "Apigee はエンタープライズ向けのフルライフサイクル API 管理プラットフォームです。"}, {"id": 9, "domain": 4, "multi": false, "text": "Google Cloud 環境全体にわたる設定ミス、脆弱性、脅威を一元的に検出・優先度付けして修復を支援するリスク管理プラットフォームはどれですか？", "options": ["Cloud Monitoring", "Security Command Center (SCC)", "Cloud Armor", "Cloud Trace"], "answer": [1], "explanation": "Security Command Center は Google Cloud のセキュリティ体制管理（CSPM）および脅威検出の統合ハブです。"}, {"id": 10, "domain": 4, "multi": false, "text": "DDoS 攻撃や SQL インジェクション、クロスサイトスクリプティング（XSS）などの Web アプリケーション攻撃をエッジで防御する Google Cloud サービスはどれですか？", "options": ["Cloud Armor", "Cloud VPN", "Cloud KMS", "Cloud DNS"], "answer": [0], "explanation": "Google Cloud Armor は Google のグローバルエッジで動作する DDoS 防御および WAF サービスです。"}, {"id": 11, "domain": 5, "multi": false, "text": "Google Cloud のリソース階層を上位から下位の正しい順序で並べたものはどれですか？", "options": ["プロジェクト → フォルダ → 組織 → リソース", "組織 → フォルダ → プロジェクト → リソース", "フォルダ → 組織 → プロジェクト → リソース", "組織 → プロジェクト → フォルダ → リソース"], "answer": [1], "explanation": "Google Cloud のリソース階層は「組織（Organization）→ フォルダ（Folders）→ プロジェクト（Projects）→ リソース」です。"}, {"id": 12, "domain": 5, "multi": false, "text": "SRE（サイト信頼性エンジニアリング）において、システムの実際の測定値（例：過去 30 日間のリクエスト成功率 99.95%）を指す用語はどれですか？", "options": ["SLA（サービスレベル契約）", "SLO（サービスレベル目標）", "SLI（サービスレベル指標）", "エラーバジェット"], "answer": [2], "explanation": "SLI（Indicator）は実際の測定指標、SLO（Objective）は社内の信頼性目標値、SLA（Agreement）は顧客との法的契約です。"}]}};
+const currentExamKey = "CDL";
+let state = null, timerHandle = null;
+const $ = (id) => document.getElementById(id);
+
+function loadMeta() {
+  const ex = EXAMS[currentExamKey];
+  $("hdr-code").textContent = ex.code;
+  $("hdr-title").textContent = ex.title;
+  $("start-heading").textContent = ex.shortTitle;
+  $("meta-count").textContent = `${ex.questions.length} 問`;
+  $("meta-time").textContent = `${ex.durationMinutes} 分`;
+  $("meta-pass").textContent = `${ex.passingScore} / 1,000`;
+}
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function formatTime(s) { return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; }
+function isAnswered(qid) { return Array.isArray(state.answers[qid]) && state.answers[qid].length > 0; }
+function isCorrect(q) {
+  const u = (state.answers[q.id] || []).slice().sort((a,b)=>a-b);
+  const a = q.answer.slice().sort((a,b)=>a-b);
+  return u.length === a.length && u.every((v,i)=>v===a[i]);
+}
+function startExam() {
+  const ex = EXAMS[currentExamKey];
+  const mode = document.querySelector('input[name="examMode"]:checked').value;
+  state = {
+    exam: ex, mode,
+    questions: $("opt-shuffle").checked ? shuffle(ex.questions) : ex.questions.slice(),
+    index: 0, answers: {}, flags: new Set(), struck: {}, checkedStudy: new Set(),
+    filter: "all", remainingSec: ex.durationMinutes * 60, startTime: Date.now()
+  };
+  $("start-screen").classList.add("hidden");
+  $("result-screen").classList.add("hidden");
+  $("exam-workspace").classList.remove("hidden");
+  $("exam-footer").classList.remove("hidden");
+  $("exam-status-bar").classList.remove("hidden");
+  $("hdr-mode").textContent = mode === "study" ? "学習モード" : "本番試験モード";
+  clearInterval(timerHandle);
+  updateTimerUI();
+  timerHandle = setInterval(() => {
+    state.remainingSec--; updateTimerUI();
+    if (state.remainingSec <= 0) { clearInterval(timerHandle); finishExam(); }
+  }, 1000);
+  renderQuestion(); renderNav();
+}
+function updateTimerUI() {
+  const el = $("hdr-timer");
+  el.textContent = formatTime(Math.max(0, state.remainingSec));
+  el.classList.toggle("warning", state.remainingSec <= 300);
+}
+function renderQuestion() {
+  const q = state.questions[state.index], total = state.questions.length;
+  $("hdr-progress").textContent = `問 ${state.index + 1} / ${total}`;
+  $("q-number").textContent = `問 ${state.index + 1}`;
+  $("q-domain").textContent = state.exam.domains[q.domain];
+  const mb = $("q-multi-badge");
+  if (q.multi) { mb.textContent = `${q.answer.length} つ選択`; mb.classList.remove("hidden"); } else mb.classList.add("hidden");
+  $("q-text").textContent = q.text;
+  const list = $("options-list"); list.innerHTML = "";
+  const sel = state.answers[q.id] || [], struck = state.struck[q.id] || new Set();
+  const rev = state.mode === "study" && state.checkedStudy.has(q.id);
+  const letters = ["A","B","C","D","E","F"];
+  q.options.forEach((opt, idx) => {
+    const row = document.createElement("div"); row.className = "option-row";
+    const label = document.createElement("label"); label.className = "option-label";
+    if (struck.has(idx)) label.classList.add("struck");
+    if (rev) { if (q.answer.includes(idx)) label.classList.add("correct"); else if (sel.includes(idx)) label.classList.add("incorrect"); }
+    const inp = document.createElement("input");
+    inp.type = q.multi ? "checkbox" : "radio"; inp.name = `q_${q.id}`; inp.value = String(idx); inp.checked = sel.includes(idx);
+    inp.addEventListener("change", () => {
+      if (q.multi) { const s = new Set(state.answers[q.id] || []); inp.checked ? s.add(idx) : s.delete(idx); state.answers[q.id] = Array.from(s); }
+      else state.answers[q.id] = [idx];
+      renderNav();
+    });
+    const k = document.createElement("span"); k.className = "option-key"; k.textContent = `${letters[idx]}.`;
+    const t = document.createElement("span"); t.textContent = opt;
+    label.append(inp, k, t);
+    const sb = document.createElement("button"); sb.type = "button"; sb.className = "strike-btn"; sb.textContent = "S"; sb.title = "消去法（打ち消し線）";
+    sb.addEventListener("click", () => {
+      if (!state.struck[q.id]) state.struck[q.id] = new Set();
+      state.struck[q.id].has(idx) ? state.struck[q.id].delete(idx) : state.struck[q.id].add(idx);
+      renderQuestion();
+    });
+    row.append(label, sb); list.append(row);
+  });
+  const sc = $("study-controls"), fb = $("study-feedback");
+  if (state.mode === "study") {
+    sc.classList.remove("hidden");
+    if (rev) {
+      const ok = isCorrect(q), al = q.answer.map(i=>letters[i]).join(", ");
+      fb.className = `study-feedback ${ok ? "ok" : "ng"}`;
+      fb.innerHTML = `<strong>${ok ? "正解！" : "不正解"}（正解: ${al}）</strong><div style="margin-top:0.35rem;">${q.explanation}</div>`;
+      fb.classList.remove("hidden");
+    } else fb.classList.add("hidden");
+  } else { sc.classList.add("hidden"); fb.classList.add("hidden"); }
+  $("btn-prev").disabled = state.index === 0;
+  $("btn-next").textContent = state.index === total - 1 ? "終了確認へ →" : "次の問題 →";
+  const fl = state.flags.has(q.id);
+  $("btn-flag").classList.toggle("active", fl);
+  $("btn-flag").textContent = fl ? "⚑ フラグ解除" : "⚑ 見直しフラグ";
+}
+function renderNav() {
+  const grid = $("nav-grid"); grid.innerHTML = ""; let cnt = 0;
+  state.questions.forEach((q, idx) => {
+    const a = isAnswered(q.id); if (a) cnt++;
+    const fl = state.flags.has(q.id);
+    if (state.filter === "unanswered" && a) return;
+    if (state.filter === "flagged" && !fl) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "nav-cell";
+    if (a) b.classList.add("answered"); if (idx === state.index) b.classList.add("current"); if (fl) b.classList.add("flagged");
+    b.textContent = String(idx + 1);
+    b.addEventListener("click", () => { state.index = idx; renderQuestion(); renderNav(); });
+    grid.append(b);
+  });
+  $("nav-answered-count").textContent = `${cnt} / ${state.questions.length} 回答済`;
+}
+function openFinishDialog() {
+  const t = state.questions.length, a = state.questions.filter(q=>isAnswered(q.id)).length;
+  $("finish-dialog-summary").textContent = `回答済: ${a} / ${t} 問（未回答: ${t-a} 問、見直しフラグ: ${state.flags.size} 問）。採点画面へ進みますか？`;
+  $("finish-dialog").showModal();
+}
+function finishExam() {
+  clearInterval(timerHandle);
+  $("exam-workspace").classList.add("hidden"); $("exam-footer").classList.add("hidden"); $("exam-status-bar").classList.add("hidden");
+  $("result-screen").classList.remove("hidden");
+  const total = state.questions.length, ok = state.questions.filter(isCorrect).length;
+  const score = Math.round(100 + (ok / total) * 900), pass = score >= state.exam.passingScore;
+  const elapsed = Math.round((Date.now() - state.startTime) / 1000);
+  $("score-hero").className = `score-hero ${pass ? "pass" : "fail"}`;
+  $("result-status-label").textContent = pass ? "合格ライン達成 (PASS)" : "不合格 (FAIL — 復習して再挑戦しましょう)";
+  $("result-score").textContent = `${score} / 1,000`;
+  $("result-detail").textContent = `正答数: ${ok} / ${total} 問（${Math.round(ok/total*100)}%） | 合格基準: ${state.exam.passingScore} | 所要時間: ${formatTime(elapsed)}`;
+  const db = $("domain-breakdown"); db.innerHTML = "";
+  state.exam.domains.forEach((dn, di) => {
+    const qs = state.questions.filter(q=>q.domain===di), c = qs.filter(isCorrect).length, p = qs.length ? Math.round(c/qs.length*100) : 0;
+    const r = document.createElement("div"); r.className = "domain-bar-row";
+    r.innerHTML = `<div class="domain-bar-label"><span>${dn}</span><span>${c} / ${qs.length} 問 (${p}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${p}%"></div></div>`;
+    db.append(r);
+  });
+  renderReview(false);
+}
+function renderReview(wrongOnly) {
+  $("rev-all").classList.toggle("active", !wrongOnly); $("rev-wrong").classList.toggle("active", wrongOnly);
+  const box = $("review-list"); box.innerHTML = ""; const letters = ["A","B","C","D","E","F"];
+  state.questions.forEach((q, idx) => {
+    const ok = isCorrect(q); if (wrongOnly && ok) return;
+    const us = (state.answers[q.id] || []).slice().sort((a,b)=>a-b);
+    const uStr = us.length ? us.map(i=>`${letters[i]}. ${q.options[i]}`).join(" / ") : "未回答";
+    const aStr = q.answer.map(i=>`${letters[i]}. ${q.options[i]}`).join(" / ");
+    const el = document.createElement("article"); el.className = `review-item ${ok ? "ok" : "ng"}`;
+    el.innerHTML = `<div style="display:flex;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.4rem;"><strong>問 ${idx+1} — ${ok ? "✓ 正解" : "✕ 不正解"}</strong><span class="pill">${state.exam.domains[q.domain]}</span></div><p style="margin:0.35rem 0 0.65rem;">${q.text}</p><div style="font-size:0.88rem;margin-bottom:0.25rem;"><strong>あなたの解答:</strong> ${uStr}</div><div style="font-size:0.88rem;color:var(--success);margin-bottom:0.5rem;"><strong>正解:</strong> ${aStr}</div><div style="font-size:0.88rem;background:var(--bg);padding:0.7rem;border-radius:6px;"><strong>解説:</strong> ${q.explanation}</div>`;
+    box.append(el);
+  });
+  if (!box.children.length) box.innerHTML = '<p style="color:var(--success);font-weight:700;">不正解の問題はありません！全問正解です。</p>';
+}
+$("btn-start").addEventListener("click", startExam);
+$("btn-prev").addEventListener("click", () => { if (state.index > 0) { state.index--; renderQuestion(); renderNav(); } });
+$("btn-next").addEventListener("click", () => { if (state.index < state.questions.length - 1) { state.index++; renderQuestion(); renderNav(); } else openFinishDialog(); });
+$("btn-flag").addEventListener("click", () => { const id = state.questions[state.index].id; state.flags.has(id) ? state.flags.delete(id) : state.flags.add(id); renderQuestion(); renderNav(); });
+$("btn-check-study").addEventListener("click", () => { state.checkedStudy.add(state.questions[state.index].id); renderQuestion(); });
+$("btn-open-finish").addEventListener("click", openFinishDialog);
+$("finish-dialog").addEventListener("close", (e) => { const v = e.target.returnValue; e.target.returnValue = ""; if (v === "submit") finishExam(); });
+$("btn-retry").addEventListener("click", () => { $("result-screen").classList.add("hidden"); $("start-screen").classList.remove("hidden"); });
+$("rev-all").addEventListener("click", () => renderReview(false));
+$("rev-wrong").addEventListener("click", () => renderReview(true));
+document.querySelectorAll(".filter-btn[data-filter]").forEach(b => b.addEventListener("click", () => {
+  state.filter = b.dataset.filter;
+  document.querySelectorAll(".filter-btn[data-filter]").forEach(x => x.classList.toggle("active", x === b));
+  renderNav();
+}));
+loadMeta();
+</script>
+</body>
+</html>
